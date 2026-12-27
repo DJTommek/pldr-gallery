@@ -60,10 +60,14 @@ class Structure extends EventTarget {
 	/**
 	 * Set currently loaded path
 	 *
-	 * @param {string} path
+	 * @param {string|null} path Plain path from an item or UrlManager, or null for the root folder.
 	 */
-	setCurrent(path) {
-		path = decodeURI(path).replace(/^#/, '');
+	setCurrent(path = null) {
+		if (path === null) {
+			path = '/';
+			this.selectedIndex = 0;
+		}
+		path = path.replace(/^#/, '');
 
 		let paths = path.split('/');
 		let currentFolders = paths.slice(1, paths.length - 1); // slice first and last elements from array
@@ -544,4 +548,8 @@ class Structure extends EventTarget {
 		loadThumbnail();
 		loadedStructure.filtering = false;
 	}
+}
+
+if (typeof module !== 'undefined') { // Add support for node.js
+	module.exports = Structure;
 }
