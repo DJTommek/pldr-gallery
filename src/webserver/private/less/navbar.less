@@ -2,9 +2,21 @@
 
 	background-color: @theme-background-color-primary;
 
+	.breadcrumb-scroll {
+		flex: 1;
+		max-width: max-content;
+		margin-left: 1em;
+		overflow-x: auto;
+		overflow-y: hidden;
+		direction: rtl; /* Start scrolled to the current folder. */
+	}
+
 	.breadcrumb { /* Make breadcrumb smaller */
+		direction: ltr;
+		width: max-content;
+		flex-wrap: nowrap;
 		padding: 0.5em 1em;
-		margin: 0 0 0 1em;
+		margin: 0;
 		border-radius: 0.25em;
 
 		background-color: @theme-background-color-secondary;
@@ -57,6 +69,10 @@
 
 	/* while non-collapsed navbar */
 	@media (min-width: 768px) {
+		.navbar-collapse {
+			flex-grow: 0;
+		}
+
 		.nav-item {
 			i.fa { /* Normalize icons */
 				width: 20px;
