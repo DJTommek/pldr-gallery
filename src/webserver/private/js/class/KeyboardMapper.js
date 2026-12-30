@@ -233,8 +233,13 @@ class KeyboardMapper extends EventTarget {
 		const self = this;
 		clearTimeout(this._filterTimeoutId);
 		$('#structure-search .filtered').html('<i class="fa fa-circle-o-notch fa-spin"></i>'); // @TODO in case of filtering, this "loading" might stuck
+		const finishLoading = loadingCursor.start('filter');
 		this._filterTimeoutId = setTimeout(function () {
-			self.structure.filter();
+			try {
+				self.structure.filter();
+			} finally {
+				finishLoading();
+			}
 		}, 300); // @TODO this cooldown should be bigger when there is too many items to filter
 	}
 }

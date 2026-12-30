@@ -33,6 +33,7 @@ class BrowserMap extends AbstractStructureMap {
 	 * @param {FolderItem} directoryItem
 	 */
 	async loadData(directoryItem) {
+		const finishLoading = loadingCursor.start();
 		try {
 			this.loadingInfoLoading.style.display = 'block';
 			this.loadingInfoText.style.display = 'none';
@@ -42,6 +43,7 @@ class BrowserMap extends AbstractStructureMap {
 			flashMessage('Error while loading map data: ' + errorMsg, 'danger');
 			this.loadingInfoText.innerText = 'Error: ' + errorMsg;
 		} finally {
+			finishLoading();
 			this.loadingInfoLoading.style.display = 'none';
 			this.loadingInfoText.style.display = 'block';
 		}

@@ -106,7 +106,18 @@ class MediaPopup extends EventTarget {
 		this.elementMediaImg.addEventListener('error', (event) => self._itemLoadingError(event));
 		this.elementMediaVideo.addEventListener('error', (event) => self._itemLoadingError(event));
 		this.elementMediaAudio.addEventListener('error', (event) => self._itemLoadingError(event));
+		// Errors from <source> do not bubble to the parent media element.
+		this.elementMediaVideo.querySelector('source').addEventListener('error', (event) => self._itemLoadingError(event));
+		this.elementMediaAudio.querySelector('source').addEventListener('error', (event) => self._itemLoadingError(event));
 		this.elementMediaPdf.addEventListener('error', (event) => self._itemLoadingError(event));
+		for (const media of [this.elementMediaImg, this.elementMediaAudio, this.elementMediaVideo]) {
+			media.addEventListener('abort', () => {
+				// Switching files resets the old source while the next one may already be loading.
+				if (this.isActive() && media.style.display !== 'none' && media.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+					this.dispatchEvent(new CustomEvent('itemloadabort'));
+				}
+			});
+		}
 
 		return this;
 	}
@@ -194,10 +205,16 @@ class MediaPopup extends EventTarget {
 		} else if (fileItem.isMap) {
 			this.elementMediaMap.style = '';
 			this.popupMap.init(fileItem).then(async function (event) {
+				if (self.itemCurrent !== fileItem || !self.isActive()) {
+					return;
+				}
 				self._itemLoadingDone(event);
 				self.popupMap.map.invalidateSize();
 				self.popupMap.map.fitBounds(self.popupMap.bounds);
 			}).catch(async function (error) {
+				if (self.itemCurrent !== fileItem || !self.isActive()) {
+					return;
+				}
 				self._itemLoadingError(null, error);
 				// Re-render map even in case of error. If error occures during adding data into map, then map can
 				// be displayed, just will be empty.
@@ -247,6 +264,9 @@ class MediaPopup extends EventTarget {
 	}
 
 	_itemLoadingDone = function (event) {
+		if (!this.isActive() || event?.target?.style.display === 'none') {
+			return;
+		}
 		console.warn('itemLoading done event', event);
 		this.dispatchEvent(new CustomEvent('itemloaddone', {
 			detail: {
@@ -261,8 +281,9 @@ class MediaPopup extends EventTarget {
 	 * @private
 	 */
 	_itemLoadingError = function (event, error = null) {
-		if (event?.target?.getAttribute('src') === '') {
-			return; // On page load, ignore
+		const media = event?.target?.tagName === 'SOURCE' ? event.target.parentElement : event?.target;
+		if (!this.isActive() || media?.style.display === 'none' || event?.target?.getAttribute('src') === '') {
+			return;
 		}
 		this.dispatchEvent(new CustomEvent('itemloaderror', {
 			detail: {

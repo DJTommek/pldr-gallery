@@ -11,6 +11,8 @@ const urlManager = new UrlManager();
 const vibrateApi = new VibrateApi();
 const structure = new Structure();
 const mediaPopup = new MediaPopup('media-popup', structure, loadedStructure).init();
+const loadingCursor = new LoadingCursor(document.documentElement);
+loadingCursor.trackMedia(mediaPopup);
 const uploadPopup = new UploadPopup();
 const presentation = new Presentation(mediaPopup).init();
 const keyboardMapper = new KeyboardMapper(structure, mediaPopup, presentation).init();
@@ -729,9 +731,10 @@ async function loadSearch(directoryItem = null) {
 		}
 	}
 
-	loadingStructure(directoryItem);
-	$('#structure-search .search i.fa').addClass('fa-circle-o-notch fa-spin').removeClass('fa-search');
+	const finishLoading = loadingCursor.start();
 	try {
+		loadingStructure(directoryItem);
+		$('#structure-search .search i.fa').addClass('fa-circle-o-notch fa-spin').removeClass('fa-search');
 		const result = await serverApi.search(params);
 		parseStructure(result.result);
 		structure.selectorMove('first');
@@ -741,6 +744,7 @@ async function loadSearch(directoryItem = null) {
 	} catch (error) {
 		flashMessage(`Searching in <b>${directoryItem.path.escapeHtml()}</b> failed:<br>${error.message.escapeHtml()}`, 'danger', false);
 	} finally {
+		finishLoading();
 		loadingStructure(false);
 		$('#structure-search .search i.fa').removeClass('fa-circle-o-notch fa-spin').addClass('fa-search');
 	}
@@ -819,6 +823,7 @@ function loadThumbnail() {
  * @return {Promise<void>}
  */
 async function loadStructure2(directoryItem) {
+	const finishLoading = loadingCursor.start();
 	try {
 		loadingStructure(directoryItem);
 		let result;
@@ -836,6 +841,7 @@ async function loadStructure2(directoryItem) {
 		structure.filter();
 		$('#navbar-upload').toggle(result.result.canWrite);
 	} finally {
+		finishLoading();
 		loadingStructure(false);
 	}
 }
