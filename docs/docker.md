@@ -3,6 +3,21 @@ Docker is fully supported, yay!
 
 `docker stop <your container>` will gracefully end everything and stop the server.
 
+## Health check
+
+Docker checks `/api/ping` inside the container every 30 seconds using the HTTP or
+HTTPS port from the gallery configuration. The check expects a successful JSON
+response with the gallery uptime. Three consecutive failures after the 30-second
+startup period mark the container unhealthy.
+
+For galleries with anonymous access to the root directory, add
+`-e PLDR_HEALTHCHECK_STRUCTURE=true` to `docker run` to also check the database-backed
+directory listing with a limit of one item. Leave this disabled for private
+galleries because the check does not send login credentials.
+
+Run `docker inspect --format '{{json .State.Health}}' pldr-gallery-production`
+to see the status and recent results.
+
 ## Production 
 ### Build 
 ```
