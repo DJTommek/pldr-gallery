@@ -248,6 +248,7 @@ let CONFIG = {
 			'/src/webserver/private/js/class/MediaPopup.js',
 			'/src/webserver/private/js/class/UploadPopup.js',
 			'/src/webserver/private/js/class/KeyboardMapper.js',
+			'/src/webserver/private/js/class/LoadingCursor.js',
 			'/src/webserver/private/js/class/Icon.js',
 			'/src/webserver/private/js/class/FileExtensionMapper.js',
 			'/src/webserver/private/js/class/Item.js',
